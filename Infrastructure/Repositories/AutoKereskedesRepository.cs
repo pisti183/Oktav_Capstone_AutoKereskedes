@@ -11,9 +11,16 @@ namespace Infrastructure.Repositories
             return await context.KerAutoTeljesek.ToListAsync(cancellationToken);
         }
 
-        public Task<IEnumerable<KerAutoKartya>> GetKerAutoKartyaByFiltersAsync(string[] filter, CancellationToken cancellationToken)
+        public async Task<IEnumerable<KerAutoTeljes>> GetKerAutoKartyaByFiltersAsync(Filter filter, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return await context.KerAutoTeljesek
+                .Where(k => (string.IsNullOrEmpty(filter.Marka) || k.Marka == filter.Marka) &&
+                            (string.IsNullOrEmpty(filter.Tipus) || k.Modell == filter.Tipus) &&
+                            (string.IsNullOrEmpty(filter.Uzemanyag) || k.Uzemanyag == filter.Uzemanyag) &&
+                            (filter.MinAr == 0 || k.Ar >= filter.MinAr) &&
+                            (filter.MaxAr == 0 || k.Ar <= filter.MaxAr) &&
+                            (string.IsNullOrEmpty(filter.GyartasiEv) || k.GyartasiEv == filter.GyartasiEv))
+                .ToListAsync(cancellationToken);
         }
     }
 }

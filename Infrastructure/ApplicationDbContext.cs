@@ -10,6 +10,7 @@ namespace Infrastructure
         public DbSet<KerAutoKartya> KerAutoKartyak { get; set; }
         public DbSet<BerAuto> BerAutok { get; set; }
         public DbSet<BerFoglalas> BerFoglalasok { get; set; }
+        public DbSet<Felhasznalo> Felhasznalok { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -60,7 +61,7 @@ namespace Infrastructure
                 c.Property(a => a.KerAutoTeljesId).IsRequired(true);
                 c.Property(a => a.FuthetoUles).IsRequired(true);
                 c.Property(a => a.FuthetoKormany).IsRequired(true);
-                c.Property(a => a.ElektromosUllesAllitas).IsRequired(true);
+                c.Property(a => a.ElektromosUlesAllitas).IsRequired(true);
                 c.Property(a => a.AllithatoKormany).IsRequired(true);
                 c.Property(a => a.KikapcsolhatoLegzsak).IsRequired(true);
                 c.Property(a => a.VezetoOldaliLegzsak).IsRequired(true);
@@ -126,6 +127,22 @@ namespace Infrastructure
                 c.Property(a => a.AtvetelDatuma).IsRequired(true);
                 c.Property(a => a.VisszaadasDatuma).IsRequired(true);
                 c.Property(a => a.AtvetelHelyszine).HasMaxLength(200).IsRequired(true);
+            });
+
+            modelBuilder.Entity<Felhasznalo>(c =>
+            {
+                c.ToTable("Felhasznalo");
+                c.HasKey(a => a.Id);
+                c.Property(a => a.VezetekNev).HasMaxLength(100).IsRequired(true);
+                c.Property(a => a.KeresztNev).HasMaxLength(100).IsRequired(true);
+                c.Property(a => a.Email).HasMaxLength(100).IsRequired(true);
+                c.Property(a => a.Telefonszam).HasMaxLength(13).IsRequired(true);
+
+                c.HasMany(a => a.BerFoglalasok)
+                    .WithOne(b => b.Felhasznalo)
+                    .HasForeignKey(b => b.FelhasznaloId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired(true);
             });
         }
     }

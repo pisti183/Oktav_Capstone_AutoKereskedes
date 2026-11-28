@@ -7,7 +7,7 @@
         public required KerAutoTeljes KerAutoTeljes { get; set; } = null!;
         public required bool FuthetoUles { get; set; } = false;
         public required bool FuthetoKormany { get; set; } = false;
-        public required bool ElektromosUllesAllitas { get; set; } = false;
+        public required bool ElektromosUlesAllitas { get; set; } = false;
         public required bool AllithatoKormany { get; set; } = false;
         public required bool KikapcsolhatoLegzsak { get; set; } = false;
         public required bool VezetoOldaliLegzsak { get; set; } = false;

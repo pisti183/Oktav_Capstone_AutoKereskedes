@@ -1,0 +1,64 @@
+﻿using Application.Repositries;
+using Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Infrastructure.Repositories
+{
+    public class AutoBerlesRepository(ApplicationDbContext dbContext) : IAutoBerlesRepository
+    {
+        public async Task<IEnumerable<BerFoglalas>> GetReservationByCarIdAsync(long berAutoId, CancellationToken cancellationToken)
+        {
+            return await dbContext.BerFoglalasok.Where(b => b.BerAutoId == berAutoId).ToListAsync(cancellationToken);
+        }
+
+        public async Task<BerFoglalas?> ReserveCarAsync(BerFoglalas berFoglalas, CancellationToken cancellationToken)
+        {
+            await dbContext.BerFoglalasok.AddAsync(berFoglalas, cancellationToken);
+            await dbContext.SaveChangesAsync();
+
+            return berFoglalas;
+        }
+
+        public async Task<IEnumerable<BerFoglalas>> GetReservationsByUserIdAsync(long userId, CancellationToken cancellationToken)
+        {
+            return await dbContext.BerFoglalasok.Where(b => b.FelhasznaloId == userId).ToListAsync(cancellationToken);
+        }
+
+        public async Task<BerFoglalas?> GetReservationByReservationIdAsync(long berFoglalasId, CancellationToken cancellationToken)
+        {
+            return await dbContext.BerFoglalasok.Where(b => b.Id == berFoglalasId).SingleOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task<BerFoglalas> UpdateReservationAsync(BerFoglalas berFoglalas, CancellationToken cancellationToken)
+        {
+            dbContext.BerFoglalasok.Update(berFoglalas);
+            BerFoglalas? modositottFoglalas = await dbContext.BerFoglalasok.Where(b => b.Id == berFoglalas.Id).SingleOrDefaultAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            if (berFoglalas.Equals(modositottFoglalas)) { return modositottFoglalas; }
+
+            throw new ArgumentException("Sikertelen módosítás!");
+        }
+
+        public async Task<bool> GetReservationIdExistAsync(long berFoglalasId, CancellationToken cancellationToken)
+        {
+            return await dbContext.BerFoglalasok.AnyAsync(b => b.Id == berFoglalasId);
+        }
+
+        public async Task<bool> DeleteReservationAsync(long berFoglalasId, CancellationToken cancellationToken)
+        {
+            BerFoglalas? foglalas = await dbContext.BerFoglalasok.FirstOrDefaultAsync(b => b.Id == berFoglalasId, cancellationToken);
+            if (foglalas != null)
+            {
+                dbContext.BerFoglalasok.Remove(foglalas);
+                await dbContext.SaveChangesAsync(cancellationToken);
+                
+                if (!await dbContext.BerFoglalasok.AnyAsync(b => b.Id == berFoglalasId)) { return true; }
+
+                return false;
+            }
+
+            throw new InvalidDataException("A foglalás nem létezik!");
+        }
+    }
+}

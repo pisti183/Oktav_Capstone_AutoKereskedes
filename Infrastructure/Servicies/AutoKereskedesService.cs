@@ -6,7 +6,25 @@ namespace Infrastructure.Servicies
 {
     public class AutoKereskedesService(IAutoKereskedesRepository autoKereskedesRepository) : IAutoKereskedesService
     {
-        public async Task<IEnumerable<KartyaRequest>> GetAllAutosAsync(CancellationToken cancellationToken)
+        public async Task<IEnumerable<KartyaRequest>> GetAutoCardsByFiltersAsync(Filter filter, CancellationToken cancellationToken)
+        {
+            if (filter == null) { throw new InvalidDataException("Érvénytelen szűrési feltétel"); }
+
+            IEnumerable<KerAutoTeljes> autos = await autoKereskedesRepository.GetKerAutoKartyaByFiltersAsync(filter, cancellationToken);
+
+            IEnumerable<KartyaRequest> kartyaRequst = autos.Select(auto => new KartyaRequest
+            {
+                Marka = auto.Marka,
+                Tipus = auto.Modell,
+                Ar = auto.Ar,
+                KilometeroraAllas = auto.KilometerOraAllas,
+                Evjarat = auto.GyartasiEv
+            }).ToList();
+
+            return kartyaRequst;
+        }
+
+        public async Task<IEnumerable<KartyaRequest>> GetAllAutoCardAsync(CancellationToken cancellationToken)
         {
             IEnumerable<KerAutoTeljes> autos = await autoKereskedesRepository.GetAllKerAutoTeljesAsync(cancellationToken);
 
@@ -22,9 +40,23 @@ namespace Infrastructure.Servicies
             return kartyaRequst;
         }
 
-        public async Task<IEnumerable<KerAutoTeljes>> GetAutoByFiltersAsync(string[] filter, CancellationToken cancellationToken)
+        public async Task<Dictionary<KerAutoTeljes, KerAutoFelszereltseg>> GetCompleteAutoInfoAsync(KartyaRequest kartya, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            if (kartya == null) { throw new InvalidDataException("Érvénytelen kártya adatok"); }
+            
+            IEnumerable<KerAutoTeljes> autos = await autoKereskedesRepository.GetKerAutoKartyaByFiltersAsync(new Filter
+            {
+                Marka = kartya.Marka,
+                Tipus = kartya.Tipus,
+                GyartasiEv = kartya.Evjarat
+            }, cancellationToken);
+
+            Dictionary<KerAutoTeljes, KerAutoFelszereltseg> completeInfo = new Dictionary<KerAutoTeljes, KerAutoFelszereltseg>();
+            foreach (var auto in autos)
+            {
+                completeInfo.Add(auto, auto.KerAutoFelszereltseg);
+            }
+            return completeInfo;
         }
     }
 }
