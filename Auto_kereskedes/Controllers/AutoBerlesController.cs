@@ -163,7 +163,7 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("deleteReservation")]
         public async Task<ActionResult> DeleteReservation([FromBody] long berFoglalasId, CancellationToken cancellation)
         {
