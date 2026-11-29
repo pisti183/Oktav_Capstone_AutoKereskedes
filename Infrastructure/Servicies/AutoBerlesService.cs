@@ -1,6 +1,7 @@
 ﻿using Application.Repositries;
 using Application.Services;
 using Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Servicies
 {
@@ -71,6 +72,11 @@ namespace Infrastructure.Servicies
             }
 
             throw new InvalidDataException("Érvénytelen azonosító!");
+        }
+
+        public async Task<IEnumerable<BerFoglalas>> GetCarsReservationsdAsync(CancellationToken cancellationToken)
+        {
+            return await autoBerlesRepository.GetAllReservationsAsync(cancellationToken);            
         }
 
         public async Task<BerFoglalas> GetCarsReservationByReservationIdForUpdateAsync(long berFoglalasId, CancellationToken cancellationToken)

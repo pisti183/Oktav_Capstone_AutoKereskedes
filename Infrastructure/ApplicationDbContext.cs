@@ -137,6 +137,8 @@ namespace Infrastructure
                 c.Property(a => a.KeresztNev).HasMaxLength(100).IsRequired(true);
                 c.Property(a => a.Email).HasMaxLength(100).IsRequired(true);
                 c.Property(a => a.Telefonszam).HasMaxLength(13).IsRequired(true);
+                c.Property(a => a.Jelszo).HasMaxLength(500).IsRequired(true);
+                c.Property(a => a.JogosultsagiCsoport).HasMaxLength(100).IsRequired(true);
 
                 c.HasMany(a => a.BerFoglalasok)
                     .WithOne(b => b.Felhasznalo)

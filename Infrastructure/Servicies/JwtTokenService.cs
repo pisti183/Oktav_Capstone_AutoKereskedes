@@ -25,11 +25,11 @@ namespace Infrastructure.Servicies
                 //Issuer = jwtSettings.Issuer,
                 //Audience = jwtSettings.Audience,
                 SigningCredentials = signingCredentials,
-                Expires = DateTime.Now.AddMinutes(Convert.ToInt32(configuration["JwtSettings:ExpirationInMinutes"])),
+                Expires = DateTime.UtcNow.AddMinutes(Convert.ToInt32(configuration["JwtSettings:ExpirationInMinutes"])),
             };
 
             JwtSecurityTokenHandler tokenHandler = new();
-            string token = tokenHandler.CreateEncodedJwt(tokenDescriptor);
+            string token = tokenHandler.WriteToken(tokenHandler.CreateToken(tokenDescriptor));
             if (!string.IsNullOrEmpty(token)) { return Task.FromResult(token); }
 
             return Task.FromResult(string.Empty);

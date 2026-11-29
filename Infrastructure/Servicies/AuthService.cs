@@ -1,11 +1,11 @@
 ﻿using Application.Repositries;
 using Application.Services;
 using Domain.Entities;
-using Microsoft.AspNet.Identity;
+using Microsoft.AspNetCore.Identity;
 
 namespace Infrastructure.Servicies
 {
-    public class AuthService(IFelhasznaloKezelesRepository felhasznaloKezelesRepository, IPasswordHasher passwordHasher) : IAuthService
+    public class AuthService(IFelhasznaloKezelesRepository felhasznaloKezelesRepository, IPasswordHasher<Felhasznalo> passwordHasher) : IAuthService
     {
         public async Task<Felhasznalo> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
@@ -17,7 +17,7 @@ namespace Infrastructure.Servicies
             }
 
             // Verify password using ASP.NET Core Identity's PasswordHasher
-            if (passwordHasher.VerifyHashedPassword(user.Jelszo, request.Password) == PasswordVerificationResult.Failed)
+            if (passwordHasher.VerifyHashedPassword(user, user.Jelszo, request.Password) == PasswordVerificationResult.Failed)
             {
                 throw new ArgumentException("Email vagy jelszó nem megfelelő!");
             }

@@ -9,7 +9,7 @@ namespace Auto_kereskedes.Controllers
     [Route("api/autoBerles")]
     public class AutoBerlesController(IAutoBerlesService autoBerlesService) : ControllerBase
     {
-        [AllowAnonymous]
+        [Authorize]
         [HttpGet("dates")]
         public async Task<ActionResult<Dictionary<DateOnly, DateOnly>>> GetReservedDates([FromQuery] long berAutoId, CancellationToken cancellationToken)
         {
@@ -33,7 +33,7 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("reserve")]
         public async Task<ActionResult> ReserveCar([FromBody] BerFoglalas foglalas, CancellationToken cancellationToken)
         {
@@ -62,9 +62,9 @@ namespace Auto_kereskedes.Controllers
 
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpGet("reservationsByUser")]
-        public async Task<ActionResult<IEnumerable<FelhasznaloFoglalasai>>> GetAllReservations([FromQuery] long userId, CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<FelhasznaloFoglalasai>>> GetAllReservationsByUser([FromQuery] long userId, CancellationToken cancellationToken)
         {
             try
             {
@@ -86,7 +86,32 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "Adminisztrátor")]
+        [HttpGet("allreservations")]
+        public async Task<ActionResult<IEnumerable<FelhasznaloFoglalasai>>> GetAllReservations([FromQuery] CancellationToken cancellationToken)
+        {
+            try
+            {
+                IEnumerable<BerFoglalas> foglalasok = await autoBerlesService.GetCarsReservationsdAsync(cancellationToken);
+
+                return Ok(foglalasok.Select(b => new {
+                    b.Felhasznalo.VezetekNev,
+                    b.Felhasznalo.KeresztNev,
+                    b.Felhasznalo.Email,
+                    b.Felhasznalo.Telefonszam,
+                    Auto = $"{b.Marka} {b.Modell}",
+                    b.AtvetelDatuma,
+                    b.VisszaadasDatuma,
+                    b.AtvetelHelyszine
+                }).ToList());
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Ismeretlen hiba az összes foglalás lekérdezése közben: {ex.Message}");
+            }
+        }
+
+        [Authorize]
         [HttpGet("reservationForUpdate")]
         public async Task<ActionResult<BerFoglalas>> GetReservationForUpdate([FromQuery] long berFoglalasId, CancellationToken cancellationToken)
         {
@@ -114,7 +139,7 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("updateReservation")]
         public async Task<ActionResult<BerFoglalas>> UpdateReservation([FromBody] BerFoglalas berFoglalas, CancellationToken cancellation)
         {

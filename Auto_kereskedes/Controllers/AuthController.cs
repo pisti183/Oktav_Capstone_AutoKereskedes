@@ -1,5 +1,6 @@
 ﻿using Application.Services;
 using Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Auto_kereskedes.Controllers
@@ -7,6 +8,7 @@ namespace Auto_kereskedes.Controllers
     [ApiController]
     public class AuthController(IAuthService authService, IJwtTokenService jwService, IConfiguration configuration) : ControllerBase
     {
+        [AllowAnonymous]
         [HttpPost("/login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
         {
@@ -45,7 +47,7 @@ namespace Auto_kereskedes.Controllers
                 HttpOnly = true,
                 Secure = HttpContext.Request.IsHttps, // Set to true in production
                 SameSite = SameSiteMode.Lax,
-                Expires = DateTime.Now.AddMinutes(Convert.ToInt32(configuration["JwtSettings:ExpirationInMinutes"])) // Match token expiry
+                Expires = DateTime.UtcNow.AddMinutes(Convert.ToInt32(configuration["JwtSettings:ExpirationInMinutes"])) // Match token expiry
             };
 
             Response.Cookies.Append("X-Access-Token", token, cookieOptions);

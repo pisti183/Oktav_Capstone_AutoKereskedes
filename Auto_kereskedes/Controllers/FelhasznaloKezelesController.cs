@@ -37,7 +37,7 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpGet("userAccount")]
         public async Task<ActionResult<Felhasznalo>> GetUserAccount([FromQuery] long userId, CancellationToken cancellationToken)
         {
@@ -61,7 +61,7 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("updateUser")]
         public async Task<ActionResult<Felhasznalo>> UpdateUserAccount([FromBody] Felhasznalo felhasznalo, CancellationToken cancellationToken)
         {
@@ -85,7 +85,7 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpGet("userAccount/reservation")]
         public async Task<ActionResult<Felhasznalo>> GetUserDataForReservation([FromQuery] long userId, CancellationToken cancellationToken)
         {
@@ -109,7 +109,7 @@ namespace Auto_kereskedes.Controllers
             }
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("deleteUser")]
         public async Task<ActionResult> DeleteUserAccount([FromBody] long userId, CancellationToken cancellationToken)
         {

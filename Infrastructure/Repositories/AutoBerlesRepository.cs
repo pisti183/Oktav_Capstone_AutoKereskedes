@@ -24,6 +24,11 @@ namespace Infrastructure.Repositories
             return await dbContext.BerFoglalasok.Where(b => b.FelhasznaloId == userId).ToListAsync(cancellationToken);
         }
 
+        public async Task<IEnumerable<BerFoglalas>> GetAllReservationsAsync(CancellationToken cancellationToken)
+        {
+            return await dbContext.BerFoglalasok.Select(b => b).ToListAsync(cancellationToken);
+        }
+
         public async Task<BerFoglalas?> GetReservationByReservationIdAsync(long berFoglalasId, CancellationToken cancellationToken)
         {
             return await dbContext.BerFoglalasok.Where(b => b.Id == berFoglalasId).SingleOrDefaultAsync(cancellationToken);
