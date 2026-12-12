@@ -1,4 +1,6 @@
-﻿namespace Domain.Entities
+﻿using System.Security.Claims;
+
+namespace Domain.Entities
 {
     public class Felhasznalo
     {

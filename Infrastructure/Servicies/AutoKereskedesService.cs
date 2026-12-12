@@ -58,5 +58,26 @@ namespace Infrastructure.Servicies
             }
             return completeInfo;
         }
+
+        public async Task<KerAutoTeljes?> AddCar(KerAutoTeljes teljes, CancellationToken cancellationToken)
+        {
+            if (teljes == null) { throw new InvalidDataException("Érvénytelen jármű adatok jármű létrehozáshoz!"); }
+
+            return await autoKereskedesRepository.AddCar(teljes, cancellationToken);
+        }
+
+        public async Task<KerAutoFelszereltseg?> AddEquipment(KerAutoFelszereltseg felszereltseg, CancellationToken cancellationToken)
+        {
+            if (felszereltseg == null) { throw new InvalidDataException("Érvénytelen jármű adatok a felszereltséghez!"); }
+
+            return await autoKereskedesRepository.AddEquipment(felszereltseg, cancellationToken);
+        }
+
+        public async Task<bool> DeleteCar(KerAutoTeljes teljes, CancellationToken cancellationToken)
+        {
+            if (teljes == null) { throw new InvalidDataException("Érvénytelen jármű adatok a törléshez!"); }
+
+            return await autoKereskedesRepository.DeleteCar(teljes, cancellationToken);
+        }
     }
 }

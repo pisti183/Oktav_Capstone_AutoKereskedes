@@ -1,7 +1,9 @@
 ﻿using Application.Services;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Auto_kereskedes.Controllers
 {
@@ -64,17 +66,20 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize]
         [HttpGet("reservationsByUser")]
-        public async Task<ActionResult<IEnumerable<FelhasznaloFoglalasai>>> GetAllReservationsByUser([FromQuery] long userId, CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<FelhasznaloFoglalasai>>> GetAllReservationsByUser(CancellationToken cancellationToken)
         {
             try
             {
-                IEnumerable<FelhasznaloFoglalasai> result = await autoBerlesService.GetCarsReservationsByUserIdAsync(userId, cancellationToken);
+                FelhasznaloAzonositashoz felhasznalo = new(User);
+
+                IEnumerable<FelhasznaloFoglalasai> result = await autoBerlesService.GetCarsReservationsByUserIdAsync(felhasznalo.Id, cancellationToken);
 
                 return result switch
                 {
                     _ when !result.Any() => NotFound("A felhasználó számára nincs foglalás rögzítve!"),
                     _ => Ok(result)
                 };
+
             }
             catch (InvalidDataException invEx)
             {
@@ -94,7 +99,8 @@ namespace Auto_kereskedes.Controllers
             {
                 IEnumerable<BerFoglalas> foglalasok = await autoBerlesService.GetCarsReservationsdAsync(cancellationToken);
 
-                return Ok(foglalasok.Select(b => new {
+                return Ok(foglalasok.Select(b => new
+                {
                     b.Felhasznalo.VezetekNev,
                     b.Felhasznalo.KeresztNev,
                     b.Felhasznalo.Email,
@@ -108,6 +114,36 @@ namespace Auto_kereskedes.Controllers
             catch (Exception ex)
             {
                 return BadRequest($"Ismeretlen hiba az összes foglalás lekérdezése közben: {ex.Message}");
+            }
+        }
+
+        [Authorize(Roles = "Adminisztrátor")]
+        [HttpPost("addreservation")]
+        public async Task<ActionResult<FelhasznaloFoglalasai>> AddNewReservation([FromBody] NewReservationRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                BerAuto auto = request.Auto;
+
+                BerFoglalas foglalas = request.Foglalas;
+
+                FelhasznaloAzonositashoz felhasznalo = new(User);
+
+                FelhasznaloFoglalasai? result = await autoBerlesService.AddReservation(felhasznalo, auto, foglalas, cancellationToken);
+
+                return result switch
+                {
+                    _ when result is null => Conflict("A foglalás rögzítése sikertelen!"),
+                    _ => Ok(result)
+                };
+            }
+            catch (InvalidDataException invEx)
+            {
+                return BadRequest(invEx.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Ismeretlen hiba a foglalás létrehozása közben: {ex.Message}");
             }
         }
 

@@ -5,7 +5,7 @@
         private FelhasznaloFoglalasai() {}
 
         public long BerFoglalasId { get; private set; }
-        public required BerFoglalas BerFoglalas { get; set; }
+        public BerFoglalas BerFoglalas { get; set; }
         public string Auto { get; private set; } = string.Empty;
         public DateOnly AtvetelDatuma { get; private set; }
         public DateOnly VisszahozasDatuma { get; private set; }

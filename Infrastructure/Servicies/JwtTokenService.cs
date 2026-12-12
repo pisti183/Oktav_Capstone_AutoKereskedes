@@ -20,7 +20,8 @@ namespace Infrastructure.Servicies
                     new Claim(ClaimTypes.NameIdentifier, felhasznalo.Id.ToString()),
                 new Claim(ClaimTypes.Name, $"{felhasznalo.VezetekNev} {felhasznalo.KeresztNev}"),
                 new Claim(ClaimTypes.Role, felhasznalo.JogosultsagiCsoport),
-                new Claim(ClaimTypes.Email, felhasznalo.Email)
+                new Claim(ClaimTypes.Email, felhasznalo.Email),
+                new Claim(ClaimTypes.MobilePhone, felhasznalo.Telefonszam)
             ]),
                 //Issuer = jwtSettings.Issuer,
                 //Audience = jwtSettings.Audience,

@@ -1,6 +1,8 @@
 ﻿using Application.Services;
+using Azure;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Auto_kereskedes.Controllers
@@ -11,7 +13,7 @@ namespace Auto_kereskedes.Controllers
     {
         [AllowAnonymous]
         [HttpGet]
-        public async Task<ActionResult> FilterForTopFour([FromQuery] Filter filter, CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<KartyaRequest>>> FilterForTopFour([FromQuery] Filter filter, CancellationToken cancellationToken)
         {
             try
             {
@@ -37,7 +39,7 @@ namespace Auto_kereskedes.Controllers
 
         [AllowAnonymous]
         [HttpGet("filters/all")]
-        public async Task<ActionResult> FilterForAll([FromQuery] CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<KartyaRequest>>> FilterForAll([FromQuery] CancellationToken cancellationToken)
         {
             IEnumerable<KartyaRequest> resultAll = await autoKereskedesService.GetAllAutoCardAsync(cancellationToken);
 
@@ -133,6 +135,59 @@ namespace Auto_kereskedes.Controllers
             catch (Exception ex)
             {
                 return BadRequest($"Ismeretlen hiba a jármű adatainak lekérdezése közben: {ex.Message}");
+            }
+        }
+
+        [Authorize(Roles = "Adminisztrátor")]
+        [HttpPost("newcar")]
+        public async Task<ActionResult> AddNewCar([FromBody] NewCarRequest request, CancellationToken cancellation)
+        {
+            try
+            {
+                KerAutoTeljes? ujTeljes = await autoKereskedesService.AddCar(request.Teljes, cancellation);
+
+                if (ujTeljes != null)
+                {
+                    request.Felszereltseg.KerAutoTeljesId = ujTeljes.Id;
+
+                    KerAutoFelszereltseg? ujFelszereltseg = await autoKereskedesService.AddEquipment(request.Felszereltseg, cancellation);
+
+                    if (ujFelszereltseg != null) { return Ok(); }
+                }
+
+                return BadRequest("Jármű létrehozása sikertelen");
+            }
+            catch (InvalidDataException invEx)
+            {
+                return BadRequest(invEx.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Ismeretlen hiba új jármű létrehozása közben: {ex.Message}");
+            }
+        }
+
+        [Authorize(Roles = "Adminisztrátor")]
+        [HttpPost("deletecar")]
+        public async Task<ActionResult> DeleteCar([FromBody] KerAutoTeljes teljes, CancellationToken cancellationToken)
+        {
+            try
+            {
+                bool result = await autoKereskedesService.DeleteCar(teljes, cancellationToken);
+
+                return result switch
+                {
+                    _ when !result => Conflict("Törlési hiba!"),
+                    _ => Ok()
+                };
+            }
+            catch (InvalidDataException invEx)
+            {
+                return BadRequest(invEx.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Ismeretlen hiba új jármű törlése során: {ex.Message}");
             }
         }
     }

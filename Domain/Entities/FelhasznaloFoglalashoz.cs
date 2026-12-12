@@ -5,7 +5,7 @@
         private FelhasznaloFoglalashoz() { }
 
         public long FelhasznaloId { get; private set; }
-        public required Felhasznalo Felhasznalo { get; set; }
+        public Felhasznalo? Felhasznalo { get; set; }
         public string TeljesNev { get; private set; } = string.Empty;
         public string Telefonszam { get; private set; } = string.Empty;
 
@@ -15,6 +15,13 @@
             Felhasznalo = felhasznalo;
             TeljesNev = $"{felhasznalo.VezetekNev} {felhasznalo.KeresztNev}";
             Telefonszam = felhasznalo.Telefonszam;
+        }
+
+        public FelhasznaloFoglalashoz(FelhasznaloAzonositashoz azonositashoz)
+        {
+            FelhasznaloId = azonositashoz.Id;
+            TeljesNev = $"{azonositashoz.VezetekNev} {azonositashoz.KeresztNev}";
+            Telefonszam = azonositashoz.Telefonszam;
         }
     }
 }

@@ -22,5 +22,39 @@ namespace Infrastructure.Repositories
                             (string.IsNullOrEmpty(filter.GyartasiEv) || k.GyartasiEv == filter.GyartasiEv))
                 .ToListAsync(cancellationToken);
         }
+
+        public async Task<KerAutoTeljes> AddCar(KerAutoTeljes teljes, CancellationToken cancellationToken)
+        {
+            await context.KerAutoTeljesek.AddAsync(teljes, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+
+            return teljes;
+        }
+
+        public async Task<KerAutoFelszereltseg> AddEquipment(KerAutoFelszereltseg felszereltseg, CancellationToken cancellationToken)
+        {
+            await context.KerAutoFelszereltsegek.AddAsync(felszereltseg, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+
+            return felszereltseg;
+        }
+
+        public async Task<bool> DeleteCar(KerAutoTeljes teljes, CancellationToken cancellationToken)
+        {
+            KerAutoTeljes? kerAutoTeljes = await context.KerAutoTeljesek.Where(t => t.Id == teljes.Id).SingleOrDefaultAsync(cancellationToken);
+            KerAutoFelszereltseg? felszereltseg = await context.KerAutoFelszereltsegek.Where(f => f.KerAutoTeljesId == teljes.Id).SingleOrDefaultAsync(cancellationToken);
+            if (felszereltseg != null && kerAutoTeljes != null)
+            {
+                context.KerAutoFelszereltsegek.Remove(felszereltseg);
+                await context.SaveChangesAsync(cancellationToken);
+
+                context.KerAutoTeljesek.Remove(kerAutoTeljes);
+                await context.SaveChangesAsync(cancellationToken);
+
+                return true;
+            }
+
+            throw new InvalidDataException("Érvénytelen jármű adatok!");
+        }
     }
 }

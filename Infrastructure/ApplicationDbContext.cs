@@ -21,7 +21,7 @@ namespace Infrastructure
                 c.ToTable("KerAutoTeljes");
                 c.HasKey(a => a.Id);
                 c.Property(a => a.KerAutoFelszereltsegId).IsRequired(true);
-                c.Property(a => a.KerAutoKartyaId).IsRequired(true);
+                //c.Property(a => a.KerAutoKartyaId).IsRequired(true);
                 c.Property(a => a.Rendszam).HasMaxLength(7).IsRequired(true);
                 c.Property(a => a.Marka).HasMaxLength(25).IsRequired(true);
                 c.Property(a => a.Modell).HasMaxLength(25).IsRequired(true);
@@ -47,11 +47,11 @@ namespace Infrastructure
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired(true);
 
-                c.HasOne(a => a.KerAutoKartya)
-                    .WithOne(b => b.KerAutoTeljes)
-                    .HasForeignKey<KerAutoKartya>(b => b.KerAutoTeljesId)
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired(true);
+                //c.HasOne(a => a.KerAutoKartya)
+                //    .WithOne(b => b.KerAutoTeljes)
+                //    .HasForeignKey<KerAutoKartya>(b => b.KerAutoTeljesId)
+                //    .OnDelete(DeleteBehavior.Restrict)
+                //    .IsRequired(true);
             });
 
             modelBuilder.Entity<KerAutoFelszereltseg>(c =>
@@ -84,17 +84,17 @@ namespace Infrastructure
                 c.Property(a => a.Riaszto).IsRequired(true);
             });
 
-            modelBuilder.Entity<KerAutoKartya>(c =>
-            {
-                c.ToTable("KerAutoKartya");
-                c.HasKey(a => a.Id);
-                c.Property(a => a.KerAutoTeljesId).IsRequired(true);
-                c.Property(a => a.Marka).HasMaxLength(25).IsRequired(false);
-                c.Property(a => a.Modell).HasMaxLength(25).IsRequired(false);
-                c.Property(a => a.GyartasiEv).HasMaxLength(4).IsRequired(false);
-                c.Property(a => a.Ar).IsRequired(true);
-                c.Property(a => a.KilometerOraAllas).IsRequired(true);
-            });
+            //modelBuilder.Entity<KerAutoKartya>(c =>
+            //{
+            //    c.ToTable("KerAutoKartya");
+            //    c.HasKey(a => a.Id);
+            //    c.Property(a => a.KerAutoTeljesId).IsRequired(true);
+            //    c.Property(a => a.Marka).HasMaxLength(25).IsRequired(false);
+            //    c.Property(a => a.Modell).HasMaxLength(25).IsRequired(false);
+            //    c.Property(a => a.GyartasiEv).HasMaxLength(4).IsRequired(false);
+            //    c.Property(a => a.Ar).IsRequired(true);
+            //    c.Property(a => a.KilometerOraAllas).IsRequired(true);
+            //});
 
             modelBuilder.Entity<BerAuto>(c =>
             {

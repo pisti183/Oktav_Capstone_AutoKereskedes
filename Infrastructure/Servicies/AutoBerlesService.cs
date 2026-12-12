@@ -1,11 +1,10 @@
 ﻿using Application.Repositries;
 using Application.Services;
 using Domain.Entities;
-using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Servicies
 {
-    public class AutoBerlesService(IAutoBerlesRepository autoBerlesRepository) : IAutoBerlesService
+    public class AutoBerlesService(IAutoBerlesRepository autoBerlesRepository, IFelhasznaloKezelesRepository felhasznaloKezelesRepository) : IAutoBerlesService
     {
         public async Task<IEnumerable<FoglalasiIdoszak>> GetCarsReservationsByCarIdForCalendarFilterAsync(long berAutoId, CancellationToken cancellationToken)
         {
@@ -77,6 +76,34 @@ namespace Infrastructure.Servicies
         public async Task<IEnumerable<BerFoglalas>> GetCarsReservationsdAsync(CancellationToken cancellationToken)
         {
             return await autoBerlesRepository.GetAllReservationsAsync(cancellationToken);            
+        }
+
+        public async Task<FelhasznaloFoglalasai> AddReservation(FelhasznaloAzonositashoz felhasznalo, BerAuto auto, BerFoglalas foglalas, CancellationToken cancellationToken)
+        {
+            if (felhasznalo != null && auto != null && foglalas != null)
+            {
+                Felhasznalo? user = await felhasznaloKezelesRepository.GetUserAccountAsync(felhasznalo.Id, cancellationToken);
+
+                BerAuto? car = await autoBerlesRepository.GetCarById(auto.Id, cancellationToken);
+
+                if (user != null && car != null)
+                {
+                    BerFoglalas ujFoglalas = new BerFoglalas(car, user, foglalas.AtvetelDatuma, foglalas.VisszaadasDatuma, foglalas.AtvetelHelyszine);
+
+                    bool berFoglalas = await autoBerlesRepository.IsReservationExist(ujFoglalas, cancellationToken);
+
+                    if (!berFoglalas)
+                    {
+                        FelhasznaloFoglalasai? result =  await autoBerlesRepository.AddReservation(ujFoglalas, cancellationToken);
+
+                        if (result != null) { return result; }
+                    }
+                }
+
+                throw new ArgumentException("A foglaláshoz szükséges adatok nem egyeznek vagy a foglalás már létezik!");
+            }
+
+            throw new InvalidDataException("Érvénytelen azonosító!");
         }
 
         public async Task<BerFoglalas> GetCarsReservationByReservationIdForUpdateAsync(long berFoglalasId, CancellationToken cancellationToken)

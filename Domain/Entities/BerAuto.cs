@@ -4,7 +4,10 @@
     {
         private int berlesNapiAra;
 
+        private BerAuto() { }
+
         public long Id { get; set; }
+        public string Rendszam { get; private set; }
         public required string Marka { get; set; }
         public required string Modell { get; set; }
         public required string Kivitel { get; set; }
@@ -20,5 +23,10 @@
             }
         }
         public ICollection<BerFoglalas> BerFoglalasok { get; set; } = [];
+
+        public BerAuto(string rendszam)
+        {
+            Rendszam = rendszam;
+        }
     }
 }

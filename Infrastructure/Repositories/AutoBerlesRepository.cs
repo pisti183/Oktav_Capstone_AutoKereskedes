@@ -29,6 +29,29 @@ namespace Infrastructure.Repositories
             return await dbContext.BerFoglalasok.Select(b => b).ToListAsync(cancellationToken);
         }
 
+        public async Task<BerAuto?> GetCarById(long berAutoId, CancellationToken cancellationToken)
+        {
+            return await dbContext.BerAutok.Where(b => b.Id == berAutoId).SingleOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task<bool> IsReservationExist(BerFoglalas foglalas, CancellationToken cancellationToken)
+        {
+            BerFoglalas? ber = await dbContext.BerFoglalasok.SingleOrDefaultAsync(b => b == foglalas, cancellationToken);
+
+            if (ber != null) return true;
+
+            return false;
+        }
+
+        public async Task<FelhasznaloFoglalasai> AddReservation(BerFoglalas foglalas, CancellationToken cancellationToken)
+        {
+            await dbContext.BerFoglalasok.AddAsync(foglalas, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            FelhasznaloFoglalasai felFoglalas = new FelhasznaloFoglalasai(foglalas);
+            return felFoglalas;
+        }
+
         public async Task<BerFoglalas?> GetReservationByReservationIdAsync(long berFoglalasId, CancellationToken cancellationToken)
         {
             return await dbContext.BerFoglalasok.Where(b => b.Id == berFoglalasId).SingleOrDefaultAsync(cancellationToken);
