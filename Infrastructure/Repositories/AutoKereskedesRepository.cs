@@ -23,7 +23,12 @@ namespace Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<KerAutoTeljes> AddCar(KerAutoTeljes teljes, CancellationToken cancellationToken)
+        public async Task<KerAutoTeljes?> GetKerAutoTeljesByIdAsync(long kerAutoTeljesId, CancellationToken cancellationToken)
+        {
+            return await context.KerAutoTeljesek.Include(k => k.KerAutoFelszereltseg).Where(k => k.Id == kerAutoTeljesId).SingleOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task<KerAutoTeljes> AddCarAsync(KerAutoTeljes teljes, CancellationToken cancellationToken)
         {
             await context.KerAutoTeljesek.AddAsync(teljes, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
@@ -31,7 +36,7 @@ namespace Infrastructure.Repositories
             return teljes;
         }
 
-        public async Task<KerAutoFelszereltseg> AddEquipment(KerAutoFelszereltseg felszereltseg, CancellationToken cancellationToken)
+        public async Task<KerAutoFelszereltseg> AddEquipmentAsync(KerAutoFelszereltseg felszereltseg, CancellationToken cancellationToken)
         {
             await context.KerAutoFelszereltsegek.AddAsync(felszereltseg, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
@@ -39,19 +44,23 @@ namespace Infrastructure.Repositories
             return felszereltseg;
         }
 
-        public async Task<bool> DeleteCar(KerAutoTeljes teljes, CancellationToken cancellationToken)
+        public async Task<bool> DeleteCarAsync(long kerAutoTeljesId, CancellationToken cancellationToken)
         {
-            KerAutoTeljes? kerAutoTeljes = await context.KerAutoTeljesek.Where(t => t.Id == teljes.Id).SingleOrDefaultAsync(cancellationToken);
-            KerAutoFelszereltseg? felszereltseg = await context.KerAutoFelszereltsegek.Where(f => f.KerAutoTeljesId == teljes.Id).SingleOrDefaultAsync(cancellationToken);
-            if (felszereltseg != null && kerAutoTeljes != null)
+            KerAutoTeljes? kerAutoTeljes = await context.KerAutoTeljesek.Where(t => t.Id == kerAutoTeljesId).SingleOrDefaultAsync(cancellationToken);
+            if (kerAutoTeljes != null)
             {
-                context.KerAutoFelszereltsegek.Remove(felszereltseg);
-                await context.SaveChangesAsync(cancellationToken);
+                KerAutoFelszereltseg? felszereltseg = await context.KerAutoFelszereltsegek.Where(f => f.KerAutoTeljesId == kerAutoTeljes.Id).SingleOrDefaultAsync(cancellationToken);
 
-                context.KerAutoTeljesek.Remove(kerAutoTeljes);
-                await context.SaveChangesAsync(cancellationToken);
+                if (felszereltseg != null)
+                {
+                    context.KerAutoFelszereltsegek.Remove(felszereltseg);
+                    await context.SaveChangesAsync(cancellationToken);
 
-                return true;
+                    context.KerAutoTeljesek.Remove(kerAutoTeljes);
+                    await context.SaveChangesAsync(cancellationToken);
+
+                    return true;
+                }
             }
 
             throw new InvalidDataException("Érvénytelen jármű adatok!");

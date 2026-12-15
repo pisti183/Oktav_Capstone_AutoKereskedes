@@ -6,6 +6,11 @@ namespace Infrastructure.Servicies
 {
     public class AutoBerlesService(IAutoBerlesRepository autoBerlesRepository, IFelhasznaloKezelesRepository felhasznaloKezelesRepository) : IAutoBerlesService
     {
+        public async Task<IEnumerable<BerAuto>> GetAllCars(CancellationToken cancellationToken)
+        {
+            return await autoBerlesRepository.GetAllCars(cancellationToken);
+        }
+
         public async Task<IEnumerable<FoglalasiIdoszak>> GetCarsReservationsByCarIdForCalendarFilterAsync(long berAutoId, CancellationToken cancellationToken)
         {
             if (long.TryParse(berAutoId.ToString(), out long id))
@@ -64,7 +69,7 @@ namespace Infrastructure.Servicies
             {
                 IEnumerable<BerFoglalas> foglalasok = await autoBerlesRepository.GetReservationsByUserIdAsync(id, cancellationToken);
 
-                IEnumerable<FelhasznaloFoglalasai> felhasznaloFoglalasai = foglalasok.Any() ? foglalasok.Select(f => new FelhasznaloFoglalasai(f) { BerFoglalas = f }).ToList()
+                IEnumerable<FelhasznaloFoglalasai> felhasznaloFoglalasai = foglalasok.Any() ? foglalasok.Select(f => new FelhasznaloFoglalasai(f)).ToList()
                     : new List<FelhasznaloFoglalasai>();
 
                 return felhasznaloFoglalasai;
@@ -78,17 +83,17 @@ namespace Infrastructure.Servicies
             return await autoBerlesRepository.GetAllReservationsAsync(cancellationToken);            
         }
 
-        public async Task<FelhasznaloFoglalasai> AddReservation(FelhasznaloAzonositashoz felhasznalo, BerAuto auto, BerFoglalas foglalas, CancellationToken cancellationToken)
+        public async Task<FelhasznaloFoglalasai> AddReservation(NewReservationRequest request, CancellationToken cancellationToken)
         {
-            if (felhasznalo != null && auto != null && foglalas != null)
+            if (request != null)
             {
-                Felhasznalo? user = await felhasznaloKezelesRepository.GetUserAccountAsync(felhasznalo.Id, cancellationToken);
+                Felhasznalo? user = await felhasznaloKezelesRepository.GetUserAccountByNameAndEmailAsync(request.TeljesNev, request.Email, cancellationToken);
 
-                BerAuto? car = await autoBerlesRepository.GetCarById(auto.Id, cancellationToken);
+                BerAuto? car = await autoBerlesRepository.GetCarById(request.BerAutoId, cancellationToken);
 
                 if (user != null && car != null)
                 {
-                    BerFoglalas ujFoglalas = new BerFoglalas(car, user, foglalas.AtvetelDatuma, foglalas.VisszaadasDatuma, foglalas.AtvetelHelyszine);
+                    BerFoglalas ujFoglalas = new BerFoglalas(car, user, request.AtvetelDatuma, request.VisszaadasDatuma, request.AtvetelHelyszine);
 
                     bool berFoglalas = await autoBerlesRepository.IsReservationExist(ujFoglalas, cancellationToken);
 
@@ -120,11 +125,14 @@ namespace Infrastructure.Servicies
             throw new InvalidDataException("Érvénytelen azonosító!");
         }
 
-        public async Task<BerFoglalas> UpdateCarsReservationAsync(BerFoglalas berFoglalas, CancellationToken cancellationToken)
+        public async Task<BerFoglalas> UpdateCarsReservationAsync(UpdateReservationRequest request, CancellationToken cancellationToken)
         {
-            if (berFoglalas == null) { throw new ArgumentException("Érvénytelen foglalás!"); }
+            if (request == null || !await autoBerlesRepository.GetReservationIdExistAsync(request.BerFoglalasId, cancellationToken))
+            {
+                throw new ArgumentException("Érvénytelen foglalás!");
+            }
 
-            return await autoBerlesRepository.UpdateReservationAsync(berFoglalas, cancellationToken);
+            return await autoBerlesRepository.UpdateReservationAsync(request, cancellationToken);
         }
 
         public async Task<bool> DeleteCarsReservationAsync(long berFoglalasId, CancellationToken cancellationToken)

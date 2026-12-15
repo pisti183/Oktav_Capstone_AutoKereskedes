@@ -43,6 +43,10 @@ namespace Auto_kereskedes.Controllers
         {
             try
             {
+                FelhasznaloAzonositashoz felhasznalo = new(User);
+
+                if (felhasznalo.JogosultsagiCsoport != "Adminisztrátor") { userId = felhasznalo.Id; }
+
                 Felhasznalo result = await felhasznaloKezelesService.GetUserAccountByIdAsync(userId, cancellationToken);
 
                 return Ok(result);
@@ -58,6 +62,26 @@ namespace Auto_kereskedes.Controllers
             catch (Exception ex)
             {
                 return BadRequest($"Ismeretlen hiba a felhasználói fiók lekérdezése során: {ex.Message}");
+            }
+        }
+
+        [Authorize(Roles = "Adminisztrátor")]
+        [HttpGet("allUserAccount")]
+        public async Task<ActionResult<Felhasznalo>> GetAllUserAccount(CancellationToken cancellationToken)
+        {
+            try
+            {
+                IEnumerable<Felhasznalo> result = await felhasznaloKezelesService.GetAllUsersAsync(cancellationToken);
+
+                return result switch
+                {
+                    _ when !result.Any() => NotFound(),
+                    _ => Ok(result)
+                };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Ismeretlen hiba az összes felhasználói fiók lekérdezése közben: {ex.Message}");
             }
         }
 
@@ -91,6 +115,10 @@ namespace Auto_kereskedes.Controllers
         {
             try
             {
+                FelhasznaloAzonositashoz felhasznalo = new(User);
+
+                if (felhasznalo.JogosultsagiCsoport != "Adminisztrátor") { userId = felhasznalo.Id; }
+
                 FelhasznaloFoglalashoz result = await felhasznaloKezelesService.GetUserDataForReservationAsync(userId, cancellationToken);
 
                 return Ok(result);
@@ -115,6 +143,10 @@ namespace Auto_kereskedes.Controllers
         {
             try
             {
+                FelhasznaloAzonositashoz felhasznalo = new(User);
+
+                if (felhasznalo.JogosultsagiCsoport != "Adminisztrátor") { userId = felhasznalo.Id; }
+
                 bool isDeleted = await felhasznaloKezelesService.DeleteUserAccountAsync(userId, cancellationToken);
 
                 return isDeleted switch

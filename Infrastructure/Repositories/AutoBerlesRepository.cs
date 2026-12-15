@@ -6,6 +6,11 @@ namespace Infrastructure.Repositories
 {
     public class AutoBerlesRepository(ApplicationDbContext dbContext) : IAutoBerlesRepository
     {
+        public async Task<IEnumerable<BerAuto>> GetAllCars(CancellationToken cancellationToken)
+        {
+            return await dbContext.BerAutok.ToListAsync(cancellationToken);
+        }
+
         public async Task<IEnumerable<BerFoglalas>> GetReservationByCarIdAsync(long berAutoId, CancellationToken cancellationToken)
         {
             return await dbContext.BerFoglalasok.Where(b => b.BerAutoId == berAutoId).ToListAsync(cancellationToken);
@@ -26,7 +31,10 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<BerFoglalas>> GetAllReservationsAsync(CancellationToken cancellationToken)
         {
-            return await dbContext.BerFoglalasok.Select(b => b).ToListAsync(cancellationToken);
+            return await dbContext.BerFoglalasok
+                .Include(b => b.BerAuto)
+                .Include(b => b.Felhasznalo)
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<BerAuto?> GetCarById(long berAutoId, CancellationToken cancellationToken)
@@ -54,18 +62,25 @@ namespace Infrastructure.Repositories
 
         public async Task<BerFoglalas?> GetReservationByReservationIdAsync(long berFoglalasId, CancellationToken cancellationToken)
         {
-            return await dbContext.BerFoglalasok.Where(b => b.Id == berFoglalasId).SingleOrDefaultAsync(cancellationToken);
+            return await dbContext.BerFoglalasok.Include(b => b.BerAuto).Where(b => b.Id == berFoglalasId).SingleOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<BerFoglalas> UpdateReservationAsync(BerFoglalas berFoglalas, CancellationToken cancellationToken)
+        public async Task<BerFoglalas> UpdateReservationAsync(UpdateReservationRequest request, CancellationToken cancellationToken)
         {
-            dbContext.BerFoglalasok.Update(berFoglalas);
-            BerFoglalas? modositottFoglalas = await dbContext.BerFoglalasok.Where(b => b.Id == berFoglalas.Id).SingleOrDefaultAsync(cancellationToken);
-            await dbContext.SaveChangesAsync(cancellationToken);
+            BerFoglalas? foglalas = await dbContext.BerFoglalasok.Where(b => b.Id == request.BerFoglalasId).SingleOrDefaultAsync<BerFoglalas>(cancellationToken);
 
-            if (berFoglalas.Equals(modositottFoglalas)) { return modositottFoglalas; }
+            foglalas!.AtvetelDatuma = request.AtvetelDatuma;
+            foglalas!.VisszaadasDatuma = request.VisszaadasDatuma;
+            foglalas!.AtvetelHelyszine = request.AtvetHelyszine;
+
+            dbContext.BerFoglalasok.Update(foglalas);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            BerFoglalas? modositottFoglalas = await dbContext.BerFoglalasok.Where(b => b.Id == request.BerFoglalasId).SingleOrDefaultAsync(cancellationToken);
+
+            if (foglalas.Equals(modositottFoglalas)) { return modositottFoglalas; }
 
             throw new ArgumentException("Sikertelen módosítás!");
+
         }
 
         public async Task<bool> GetReservationIdExistAsync(long berFoglalasId, CancellationToken cancellationToken)
@@ -80,7 +95,7 @@ namespace Infrastructure.Repositories
             {
                 dbContext.BerFoglalasok.Remove(foglalas);
                 await dbContext.SaveChangesAsync(cancellationToken);
-                
+
                 if (!await dbContext.BerFoglalasok.AnyAsync(b => b.Id == berFoglalasId)) { return true; }
 
                 return false;

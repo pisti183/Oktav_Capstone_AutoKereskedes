@@ -1,9 +1,7 @@
 ﻿using Application.Services;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace Auto_kereskedes.Controllers
 {
@@ -12,8 +10,24 @@ namespace Auto_kereskedes.Controllers
     public class AutoBerlesController(IAutoBerlesService autoBerlesService) : ControllerBase
     {
         [Authorize]
+        [HttpGet("cars")]
+        public async Task<ActionResult<IEnumerable<BerAuto>>> GetAllCars(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var autok = await autoBerlesService.GetAllCars(cancellationToken);
+
+                return Ok(autok);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Ismeretlen hiba a bérbevehető autók lekérdezése közben: {ex.Message}");
+            }
+        }
+
+        [Authorize]
         [HttpGet("dates")]
-        public async Task<ActionResult<Dictionary<DateOnly, DateOnly>>> GetReservedDates([FromQuery] long berAutoId, CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<FoglalasiIdoszak>>> GetReservedDates([FromQuery] long berAutoId, CancellationToken cancellationToken)
         {
             try
             {
@@ -93,23 +107,25 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize(Roles = "Adminisztrátor")]
         [HttpGet("allreservations")]
-        public async Task<ActionResult<IEnumerable<FelhasznaloFoglalasai>>> GetAllReservations([FromQuery] CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<FelhasznaloFoglalasai>>> GetAllReservations(CancellationToken cancellationToken)
         {
             try
             {
                 IEnumerable<BerFoglalas> foglalasok = await autoBerlesService.GetCarsReservationsdAsync(cancellationToken);
 
-                return Ok(foglalasok.Select(b => new
+                var result = (foglalasok.Select(b => new
                 {
                     b.Felhasznalo.VezetekNev,
                     b.Felhasznalo.KeresztNev,
                     b.Felhasznalo.Email,
                     b.Felhasznalo.Telefonszam,
-                    Auto = $"{b.Marka} {b.Modell}",
+                    Auto = $"{b.BerAuto.Marka} {b.BerAuto.Modell}",
                     b.AtvetelDatuma,
                     b.VisszaadasDatuma,
                     b.AtvetelHelyszine
                 }).ToList());
+
+                return Ok(result);
             }
             catch (Exception ex)
             {
@@ -123,13 +139,7 @@ namespace Auto_kereskedes.Controllers
         {
             try
             {
-                BerAuto auto = request.Auto;
-
-                BerFoglalas foglalas = request.Foglalas;
-
-                FelhasznaloAzonositashoz felhasznalo = new(User);
-
-                FelhasznaloFoglalasai? result = await autoBerlesService.AddReservation(felhasznalo, auto, foglalas, cancellationToken);
+                FelhasznaloFoglalasai? result = await autoBerlesService.AddReservation(request, cancellationToken);
 
                 return result switch
                 {
@@ -177,11 +187,11 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize]
         [HttpPost("updateReservation")]
-        public async Task<ActionResult<BerFoglalas>> UpdateReservation([FromBody] BerFoglalas berFoglalas, CancellationToken cancellation)
+        public async Task<ActionResult<BerFoglalas>> UpdateReservation([FromBody] UpdateReservationRequest request, CancellationToken cancellation)
         {
             try
             {
-                BerFoglalas result = await autoBerlesService.UpdateCarsReservationAsync(berFoglalas, cancellation);
+                BerFoglalas result = await autoBerlesService.UpdateCarsReservationAsync(request, cancellation);
 
                 return result switch
                 {

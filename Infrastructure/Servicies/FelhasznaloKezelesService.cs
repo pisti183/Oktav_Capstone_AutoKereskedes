@@ -30,6 +30,11 @@ namespace Infrastructure.Servicies
             throw new InvalidDataException("Érvénytelen azonosító!");
         }
 
+        public async Task<IEnumerable<Felhasznalo>> GetAllUsersAsync(CancellationToken cancellationToken)
+        {
+            return await felhasznaloKezelesRepository.GetAllUsersAsync(cancellationToken);
+        }
+
         public async Task<Felhasznalo> UpdateUserAccountAsync(Felhasznalo felhasznalo, CancellationToken cancellationToken)
         {
             if (felhasznalo != null && await felhasznaloKezelesRepository.GetUserIdExistAsync(felhasznalo.Id, cancellationToken))

@@ -2,7 +2,11 @@
 {
     public class NewReservationRequest
     {
-        public BerAuto Auto { get; set; } = null!;
-        public BerFoglalas Foglalas { get; set; } = null!;
+        public required long BerAutoId { get; set; }
+        public required string TeljesNev { get; set; }
+        public required string Email { get; set; }
+        public required DateOnly AtvetelDatuma { get; set; }
+        public required DateOnly VisszaadasDatuma { get; set; }
+        public string AtvetelHelyszine { get; set; } = "1134 Budapest, Autó utca 12.";
     }
 }

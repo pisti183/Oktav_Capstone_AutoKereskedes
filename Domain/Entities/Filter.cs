@@ -5,7 +5,6 @@
         private int minAr;
         private int maxAr;
 
-        public long? KerAutoTeljesId { get; set; }
         public string? Marka { get; set; } = null;
         public string? Tipus { get; set; } = null;
         public string? Uzemanyag { get; set; } = null;

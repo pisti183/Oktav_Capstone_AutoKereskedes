@@ -13,8 +13,6 @@
         public long Id { get; set; }
         public long KerAutoFelszereltsegId { get; set; }
         public required KerAutoFelszereltseg KerAutoFelszereltseg { get; set; } = null!;
-        //public long KerAutoKartyaId { get; set; }
-        //public required KerAutoKartya KerAutoKartya { get; set; }
         public required string Rendszam { get; set; }
         public required string Marka { get; set; }
         public required string Modell { get; set; }

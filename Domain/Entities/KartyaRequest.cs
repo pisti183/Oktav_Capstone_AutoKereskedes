@@ -5,6 +5,7 @@
         private int ar;
         private int kilometeroraAllas;
 
+        public long KerAutoTeljesId { get; set; }
         public required string Marka { get; set; }
         public required string Tipus { get; set; }
         public required int Ar

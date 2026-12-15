@@ -27,6 +27,18 @@ namespace Infrastructure.Repositories
             return await dbContext.Felhasznalok.Where(f => f.Id == userId).SingleOrDefaultAsync(cancellationToken);
         }
 
+        public async Task<IEnumerable<Felhasznalo>> GetAllUsersAsync(CancellationToken cancellationToken)
+        {
+            return await dbContext.Felhasznalok.ToListAsync(cancellationToken);
+        }
+
+        public async Task<Felhasznalo?> GetUserAccountByNameAndEmailAsync(string name, string email, CancellationToken cancellationToken)
+        {
+            return await dbContext.Felhasznalok
+                .Where(f => f.VezetekNev == name.Split(" ").ToArray()[0] && f.KeresztNev == name.Split(" ").ToArray()[1] && f.Email == email)
+                .SingleOrDefaultAsync(cancellationToken);
+        }
+
         public async Task<Felhasznalo?> GetUserAccountByEmailAsync(string email, CancellationToken cancellationToken)
         {
             return await dbContext.Felhasznalok.Where(f => f.Email == email).SingleOrDefaultAsync(cancellationToken);

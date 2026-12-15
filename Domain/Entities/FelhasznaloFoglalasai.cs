@@ -4,8 +4,6 @@
     {
         private FelhasznaloFoglalasai() {}
 
-        public long BerFoglalasId { get; private set; }
-        public BerFoglalas BerFoglalas { get; set; }
         public string Auto { get; private set; } = string.Empty;
         public DateOnly AtvetelDatuma { get; private set; }
         public DateOnly VisszahozasDatuma { get; private set; }
@@ -13,9 +11,7 @@
          
         public FelhasznaloFoglalasai(BerFoglalas berFoglalas)
         {
-            BerFoglalasId = berFoglalas.Id;
-            BerFoglalas = berFoglalas;
-            Auto = $"{berFoglalas.Marka} {berFoglalas.Modell}";
+            Auto = $"{berFoglalas.BerAuto.Marka} {berFoglalas.BerAuto.Modell}";
             AtvetelDatuma = berFoglalas.AtvetelDatuma;
             VisszahozasDatuma = berFoglalas.VisszaadasDatuma;
             AtvetelHelyszine = berFoglalas.AtvetelHelyszine;
