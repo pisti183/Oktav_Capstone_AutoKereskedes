@@ -8,10 +8,22 @@ namespace Infrastructure.Servicies
     {
         public async Task<bool> RegisterUserAsync(Felhasznalo felhasznalo, CancellationToken cancellationToken)
         {
-            if (felhasznalo != null && !await felhasznaloKezelesRepository.GetUserIdExistAsync(felhasznalo.Id, cancellationToken))
+            if (felhasznalo != null)
             {
-                Felhasznalo? regisztraltFelhasznalo = await felhasznaloKezelesRepository.RegisterUserAsync(felhasznalo, cancellationToken);
-                if (regisztraltFelhasznalo != null) { throw new ArgumentException("Felhasználó regisztrálása sikertelen!"); }
+                bool letezik = await felhasznaloKezelesRepository.GetUserIdExistAsync(felhasznalo.Id, cancellationToken);
+                bool torolve = false;
+
+                if (letezik)
+                {
+                    Felhasznalo? user = await felhasznaloKezelesRepository.GetUserAccountAsync(felhasznalo.Id, cancellationToken);
+                    torolve = user!.Torles != null ? true : false;
+                }
+
+                if (!letezik || torolve)
+                {
+                    Felhasznalo? regisztraltFelhasznalo = await felhasznaloKezelesRepository.RegisterUserAsync(felhasznalo, cancellationToken);
+                    if (regisztraltFelhasznalo != null) { throw new ArgumentException("Felhasználó regisztrálása sikertelen!"); }
+                }
             }
 
             throw new InvalidDataException("A felhasználó már létezik!");
@@ -21,7 +33,7 @@ namespace Infrastructure.Servicies
         {
             if (long.TryParse(userId.ToString(), out long id))
             {
-                Felhasznalo? felhasznalo =  await felhasznaloKezelesRepository.GetUserAccountAsync(id, cancellationToken);
+                Felhasznalo? felhasznalo = await felhasznaloKezelesRepository.GetUserAccountAsync(id, cancellationToken);
                 if (felhasznalo != null) { return felhasznalo; }
 
                 throw new ArgumentException("Felhasználói fiók lekérdezése sikertelen!");
@@ -55,7 +67,7 @@ namespace Infrastructure.Servicies
                 Felhasznalo? felhasznalo = await felhasznaloKezelesRepository.GetUserAccountAsync(id, cancellationToken);
                 if (felhasznalo != null)
                 {
-                    FelhasznaloFoglalashoz felhFoglalashoz = new FelhasznaloFoglalashoz(felhasznalo) { Felhasznalo = felhasznalo};
+                    FelhasznaloFoglalashoz felhFoglalashoz = new FelhasznaloFoglalashoz(felhasznalo) { Felhasznalo = felhasznalo };
                     return felhFoglalashoz;
                 }
 

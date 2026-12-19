@@ -47,12 +47,12 @@ namespace Infrastructure.Repositories
         public async Task<Felhasznalo?> UpdateUserAccountAsync(Felhasznalo felhasznalo, CancellationToken cancellationToken)
         {
             dbContext.Felhasznalok.Update(felhasznalo);
-            Felhasznalo? modositottFelhasznalo = await dbContext.Felhasznalok.Where(f => f.Id == felhasznalo.Id).SingleOrDefaultAsync(cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
+            Felhasznalo? modositottFelhasznalo = await dbContext.Felhasznalok.Where(f => f.Id == felhasznalo.Id).SingleOrDefaultAsync(cancellationToken);
 
             if (felhasznalo.Equals(modositottFelhasznalo)) { return modositottFelhasznalo; }
 
-            throw new ArgumentException("Sikertelen módosítás!");
+            throw new ArgumentException("Sikertelen módosítás a felhasználó adataiban!");
         }
 
         public async Task<bool> DeleteUserAccountAsync(long userId, CancellationToken cancellationToken)
@@ -60,15 +60,16 @@ namespace Infrastructure.Repositories
             Felhasznalo? felhasznalo = await dbContext.Felhasznalok.FirstOrDefaultAsync(f => f.Id == userId, cancellationToken);
             if (felhasznalo != null)
             {
-                dbContext.Felhasznalok.Remove(felhasznalo);
+                felhasznalo.Torles = DateTime.Now;
+                dbContext.Felhasznalok.Update(felhasznalo);
                 await dbContext.SaveChangesAsync(cancellationToken);
 
-                if (!await dbContext.Felhasznalok.AnyAsync(b => b.Id == userId)) { return true; }
+                if (dbContext.Felhasznalok.Where(b => b.Id == userId).Select(b => b.Torles) != null) { return true; }
 
                 return false;
             }
 
-            throw new InvalidDataException("A foglalás nem létezik!");
+            throw new InvalidDataException("A felhasználó nem létezik!");
         }
     }
 }

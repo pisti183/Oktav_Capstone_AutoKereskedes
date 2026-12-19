@@ -11,6 +11,7 @@ namespace Domain.Entities
         public required string Telefonszam { get; set; }
         public required string Jelszo { get; set; }
         public string JogosultsagiCsoport { get; set; } = "Felhasználó";
+        public DateTime? Torles { get; set; } = null!;
         public ICollection<BerFoglalas> BerFoglalasok { get; set; } = [];
     }
 }
