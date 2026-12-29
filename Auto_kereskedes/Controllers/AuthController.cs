@@ -20,13 +20,13 @@ namespace Auto_kereskedes.Controllers
                     return Unauthorized("Felhasználó nem azonosítható!");
                 }
 
-                var token = jwService.GenerateJwtToken(loginResult, cancellationToken);
-                if (string.IsNullOrEmpty(token.Result))
+                var token = await jwService.GenerateJwtToken(loginResult, cancellationToken);
+                if (string.IsNullOrEmpty(token))
                 {
                     return StatusCode(StatusCodes.Status500InternalServerError);
                 }
 
-                SetTokenCookie(token.Result);
+                SetTokenCookie(token);
 
                 return Ok(token);
             }

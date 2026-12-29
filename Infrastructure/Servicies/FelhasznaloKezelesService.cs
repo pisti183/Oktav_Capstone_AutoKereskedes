@@ -22,11 +22,12 @@ namespace Infrastructure.Servicies
                 if (!letezik || torolve)
                 {
                     Felhasznalo? regisztraltFelhasznalo = await felhasznaloKezelesRepository.RegisterUserAsync(felhasznalo, cancellationToken);
-                    if (regisztraltFelhasznalo != null) { throw new ArgumentException("Felhasználó regisztrálása sikertelen!"); }
+                    if (regisztraltFelhasznalo == null) { throw new ArgumentException("Felhasználó regisztrálása sikertelen!"); }
+                    return true;
                 }
             }
 
-            throw new InvalidDataException("A felhasználó már létezik!");
+            throw new InvalidDataException("Érvénytelen felhasználói adatok!");
         }
 
         public async Task<Felhasznalo> GetUserAccountByIdAsync(long userId, CancellationToken cancellationToken)

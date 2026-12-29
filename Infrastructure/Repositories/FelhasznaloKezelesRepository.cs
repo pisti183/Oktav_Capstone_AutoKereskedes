@@ -1,13 +1,11 @@
 ﻿using Application.Repositries;
 using Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Infrastructure.Repositories
 {
-    public class FelhasznaloKezelesRepository(ApplicationDbContext dbContext) : IFelhasznaloKezelesRepository
+    public class FelhasznaloKezelesRepository(ApplicationDbContext dbContext, IPasswordHasher<Felhasznalo> passwordHasher) : IFelhasznaloKezelesRepository
     {
         public async Task<bool> GetUserIdExistAsync(long felhasznaloId, CancellationToken cancellationToken)
         {
@@ -16,6 +14,8 @@ namespace Infrastructure.Repositories
 
         public async Task<Felhasznalo?> RegisterUserAsync(Felhasznalo felhasznalo, CancellationToken cancellationToken)
         {
+            felhasznalo.Jelszo = passwordHasher.HashPassword(felhasznalo, felhasznalo.Jelszo);
+
             await dbContext.Felhasznalok.AddAsync(felhasznalo, cancellationToken);
             await dbContext.SaveChangesAsync();
 
