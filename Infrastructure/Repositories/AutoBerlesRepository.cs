@@ -26,7 +26,7 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<BerFoglalas>> GetReservationsByUserIdAsync(long userId, CancellationToken cancellationToken)
         {
-            return await dbContext.BerFoglalasok.Where(b => b.FelhasznaloId == userId).ToListAsync(cancellationToken);
+            return await dbContext.BerFoglalasok.Include(b => b.BerAuto).Where(b => b.FelhasznaloId == userId).ToListAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<BerFoglalas>> GetAllReservationsAsync(CancellationToken cancellationToken)
@@ -56,8 +56,15 @@ namespace Infrastructure.Repositories
             await dbContext.BerFoglalasok.AddAsync(foglalas, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            FelhasznaloFoglalasai felFoglalas = new FelhasznaloFoglalasai(foglalas);
-            return felFoglalas;
+            BerAuto? auto = await GetCarById(foglalas.BerAutoId, cancellationToken);
+            if (auto != null)
+            {
+                FelhasznaloFoglalasai felFoglalas = new FelhasznaloFoglalasai(foglalas);
+                felFoglalas.Auto = $"{auto.Marka} {auto.Kivitel}";
+                return felFoglalas;
+            }
+
+            throw new InvalidDataException("A kiválasztott autó nem létezik!");
         }
 
         public async Task<BerFoglalas?> GetReservationByReservationIdAsync(long berFoglalasId, CancellationToken cancellationToken)
