@@ -4,6 +4,6 @@ namespace Application.Services
 {
     public interface IAuthService
     {
-        public Task<Felhasznalo> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
+        public Task<Felhasznalo?> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
     }
 }

@@ -33,19 +33,19 @@ namespace Infrastructure.Servicies
             throw new InvalidDataException("Érvénytelen azonosító!");
         }
 
-        public async Task<bool> ReserveCarAsync(BerFoglalas berFoglalas, CancellationToken cancellationToken)
+        public async Task<bool> ReserveCarAsync(NewReservationRequest reservationRequest, CancellationToken cancellationToken)
         {
-            if (berFoglalas.VisszaadasDatuma <= berFoglalas.AtvetelDatuma || berFoglalas == null)
+            if (reservationRequest.VisszaadasDatuma <= reservationRequest.AtvetelDatuma || reservationRequest == null)
             {
                 throw new ArgumentException("Hibás foglalás, kérem ellenőrizze a kitöltött mezőket és dátumokat, a visszahozás dátuma legalább 1 nappal meg kell haladja az átvétel dátumát!");
             }
 
-            IEnumerable<FoglalasiIdoszak> dates = await GetCarsReservationsByCarIdForCalendarFilterAsync(berFoglalas.BerAutoId, cancellationToken);
+            IEnumerable<FoglalasiIdoszak> dates = await GetCarsReservationsByCarIdForCalendarFilterAsync(reservationRequest.BerAutoId, cancellationToken);
 
             if (dates.Any())
             {
-                DateOnly ujFoglalasKezdete = berFoglalas.AtvetelDatuma;
-                DateOnly ujFoglalasVege = berFoglalas.VisszaadasDatuma;
+                DateOnly ujFoglalasKezdete = reservationRequest.AtvetelDatuma;
+                DateOnly ujFoglalasVege = reservationRequest.VisszaadasDatuma;
 
                 foreach (var date in dates)
                 {
@@ -56,7 +56,7 @@ namespace Infrastructure.Servicies
                 }
             }
 
-            BerFoglalas? foglalas = await autoBerlesRepository.ReserveCarAsync(berFoglalas, cancellationToken);
+            BerFoglalas? foglalas = await autoBerlesRepository.ReserveCarAsync(reservationRequest, cancellationToken);
 
             if (foglalas == null) { return false; }
 
@@ -80,7 +80,7 @@ namespace Infrastructure.Servicies
 
         public async Task<IEnumerable<BerFoglalas>> GetCarsReservationsdAsync(CancellationToken cancellationToken)
         {
-            return await autoBerlesRepository.GetAllReservationsAsync(cancellationToken);            
+            return await autoBerlesRepository.GetAllReservationsAsync(cancellationToken);
         }
 
         public async Task<FelhasznaloFoglalasai> AddReservation(NewReservationRequest request, CancellationToken cancellationToken)
@@ -93,13 +93,14 @@ namespace Infrastructure.Servicies
 
                 if (user != null && car != null)
                 {
+                    request.AtvetelHelyszine = string.IsNullOrEmpty(request.AtvetelHelyszine) ? "1134 Budapest, Autó utca 12." : request.AtvetelHelyszine;
                     BerFoglalas ujFoglalas = new BerFoglalas(car, user, request.AtvetelDatuma, request.VisszaadasDatuma, request.AtvetelHelyszine);
 
                     bool berFoglalas = await autoBerlesRepository.IsReservationExist(ujFoglalas, cancellationToken);
 
                     if (!berFoglalas)
                     {
-                        FelhasznaloFoglalasai? result =  await autoBerlesRepository.AddReservation(ujFoglalas, cancellationToken);
+                        FelhasznaloFoglalasai? result = await autoBerlesRepository.AddReservation(ujFoglalas, cancellationToken);
 
                         if (result != null) { return result; }
                     }
@@ -111,7 +112,7 @@ namespace Infrastructure.Servicies
             throw new InvalidDataException("Érvénytelen azonosító!");
         }
 
-        public async Task<BerFoglalas> GetCarsReservationByReservationIdForUpdateAsync(long berFoglalasId, CancellationToken cancellationToken)
+        public async Task<UpdateReservationResponse> GetCarsReservationByReservationIdForUpdateAsync(long berFoglalasId, CancellationToken cancellationToken)
         {
             if (long.TryParse(berFoglalasId.ToString(), out long id))
             {
@@ -119,7 +120,19 @@ namespace Infrastructure.Servicies
 
                 foglalas = foglalas ?? throw new ArgumentException("Foglalás lekérdezése sikertelen!");
 
-                return foglalas;
+                UpdateReservationResponse response = new UpdateReservationResponse()
+                {
+                    TeljesNev = $"{foglalas.Felhasznalo.VezetekNev} {foglalas.Felhasznalo.KeresztNev}",
+                    Email = foglalas.Felhasznalo.Email,
+                    Rendszam = foglalas.BerAuto.Rendszam,
+                    Marka = foglalas.BerAuto.Marka,
+                    Modell = foglalas.BerAuto.Modell,
+                    AtvetelDatuma = foglalas.AtvetelDatuma,
+                    VisszaadasDatuma = foglalas.VisszaadasDatuma,
+                    AtvetHelyszine = foglalas.AtvetelHelyszine
+                };
+
+                return response;
             }
 
             throw new InvalidDataException("Érvénytelen azonosító!");

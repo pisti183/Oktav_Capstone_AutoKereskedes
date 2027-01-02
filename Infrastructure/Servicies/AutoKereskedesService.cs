@@ -58,22 +58,84 @@ namespace Infrastructure.Servicies
             return kartyaRequst;
         }
 
-        public async Task<KerAutoTeljes> GetCompleteAutoInfoAsync(KartyaRequest kartya, CancellationToken cancellationToken)
+        public async Task<KerAutoResponse> GetCompleteAutoInfoAsync(long kerAutoTeljesId, CancellationToken cancellationToken)
         {
-            if (kartya == null) { throw new InvalidDataException("Érvénytelen kártya adatok"); }
+            if (!long.TryParse(kerAutoTeljesId.ToString(), out long id)) { throw new InvalidDataException("Érvénytelen kártya adatok"); }
             
-            KerAutoTeljes? autos = await autoKereskedesRepository.GetKerAutoTeljesByIdAsync(kartya.KerAutoTeljesId, cancellationToken);
+            KerAutoTeljes? auto = await autoKereskedesRepository.GetKerAutoTeljesByIdAsync(id, cancellationToken);
 
-            if (autos != null) { return autos; }
+            if (auto != null) 
+            {
+                KerAutoResponse response = new KerAutoResponse
+                {
+                    KerAutoTeljesId = auto.Id,
+                    KerAutoFelszereltsegId = auto.KerAutoFelszereltsegId,
+                    Rendszam = auto.Rendszam,
+                    Marka = auto.Marka,
+                    Modell = auto.Modell,
+                    GyartasiEv = auto.GyartasiEv,
+                    Ar = auto.Ar,
+                    MotorTipus = auto.MotorTipus,
+                    TeljesitmenyKw = auto.TeljesitmenyKw,
+                    TeljesitmenyLe = auto.TeljesitmenyLe,
+                    KilometerOraAllas = auto.KilometerOraAllas,
+                    Uzemanyag = auto.Uzemanyag,
+                    ValtoTipus = auto.ValtoTipus,
+                    MuszakiVizsga = auto.MuszakiVizsga,
+                    Szin = auto.Szin,
+                    Hengerurtartalom = auto.Hengerurtartalom,
+                    AjtokSzama = auto.AjtokSzama,
+                    SzallithatoSzemelyekSzama = auto.SzallithatoSzemelyekSzama,
+                    OkmanyokJellege = auto.OkmanyokJellege,
+                    Leiras = auto.Leiras,
+                    FuthetoUles = auto.KerAutoFelszereltseg.FuthetoUles,
+                    FuthetoKormany = auto.KerAutoFelszereltseg.FuthetoKormany,
+                    ElektromosUlesAllitas = auto.KerAutoFelszereltseg.ElektromosUlesAllitas,
+                    AllithatoKormany = auto.KerAutoFelszereltseg.AllithatoKormany,
+                    KikapcsolhatoLegzsak = auto.KerAutoFelszereltseg.KikapcsolhatoLegzsak,
+                    VezetoOldaliLegzsak = auto.KerAutoFelszereltseg.VezetoOldaliLegzsak,
+                    UtasoldaliLegzsak = auto.KerAutoFelszereltseg.UtasoldaliLegzsak,
+                    OldalLegzsak = auto.KerAutoFelszereltseg.OldalLegzsak,
+                    KozepsoKartamasz = auto.KerAutoFelszereltseg.KozepsoKartamasz,
+                    DerekTamasz = auto.KerAutoFelszereltseg.DerekTamasz,
+                    IsofixRendszer = auto.KerAutoFelszereltseg.IsofixRendszer,
+                    TolatoKamera = auto.KerAutoFelszereltseg.TolatoKamera,
+                    TolatoRadar = auto.KerAutoFelszereltseg.TolatoRadar,
+                    ElsoHatsoParkoloradar = auto.KerAutoFelszereltseg.ElsoHatsoParkoloradar,
+                    Asr = auto.KerAutoFelszereltseg.Asr,
+                    Esp = auto.KerAutoFelszereltseg.Esp,
+                    Abs = auto.KerAutoFelszereltseg.Abs,
+                    VisszagurulasGatlo = auto.KerAutoFelszereltseg.VisszagurulasGatlo,
+                    Szervokormany = auto.KerAutoFelszereltseg.Szervokormany,
+                    HoltterFigyelo = auto.KerAutoFelszereltseg.HoltterFigyelo,
+                    Tempomat = auto.KerAutoFelszereltseg.Tempomat,
+                    InditasGatlo = auto.KerAutoFelszereltseg.InditasGatlo,
+                    Riaszto = auto.KerAutoFelszereltseg.Riaszto,
+                    ElektromosAblak = auto.KerAutoFelszereltseg.ElektromosAblak,
+                    FuthetoTukor = auto.KerAutoFelszereltseg.FuthetoTukor,
+                    ToloTeto = auto.KerAutoFelszereltseg.ToloTeto,
+                    EsoSzenzor = auto.KerAutoFelszereltseg.EsoSzenzor,
+                    KonnyufemFelni = auto.KerAutoFelszereltseg.KonnyufemFelni,
+                    Gps = auto.KerAutoFelszereltseg.Gps,
+                    ErintoKijelzo = auto.KerAutoFelszereltseg.ErintoKijelzo,
+                    BluetotthosKihangosito = auto.KerAutoFelszereltseg.BluetotthosKihangosito,
+                    UsbCsatlakozo = auto.KerAutoFelszereltseg.UsbCsatlakozo,
+                    VezetekNelkuliTelefonToltes = auto.KerAutoFelszereltseg.VezetekNelkuliTelefonToltes,
+                    AfaVisszaigenyelheto = auto.KerAutoFelszereltseg.AfaVisszaigenyelheto,
+                    Garancialis = auto.KerAutoFelszereltseg.Garancialis
+                };
+
+                return response;
+            }
 
             throw new InvalidDataException("A keresett autó adatlapja nem elérhető!");
         }
 
-        public async Task<KerAutoTeljes?> AddCarAsync(KerAutoTeljes teljes, CancellationToken cancellationToken)
+        public async Task<KerAutoTeljes?> AddCarAsync(NewCarRequest request, CancellationToken cancellationToken)
         {
-            if (teljes == null) { throw new InvalidDataException("Érvénytelen jármű adatok jármű létrehozáshoz!"); }
+            if (request == null) { throw new InvalidDataException("Érvénytelen jármű adatok jármű létrehozáshoz!"); }
 
-            return await autoKereskedesRepository.AddCarAsync(teljes, cancellationToken);
+            return await autoKereskedesRepository.AddCarAsync(request, cancellationToken);
         }
 
         public async Task<KerAutoFelszereltseg?> AddEquipmentAsync(KerAutoFelszereltseg felszereltseg, CancellationToken cancellationToken)

@@ -7,13 +7,31 @@ namespace Infrastructure.Repositories
 {
     public class FelhasznaloKezelesRepository(ApplicationDbContext dbContext, IPasswordHasher<Felhasznalo> passwordHasher) : IFelhasznaloKezelesRepository
     {
-        public async Task<bool> GetUserIdExistAsync(long felhasznaloId, CancellationToken cancellationToken)
+        public async Task<bool> GetActiveUserAsync(string felhasznaloEmail, CancellationToken cancellationToken)
         {
-            return await dbContext.Felhasznalok.AnyAsync(f => f.Id == felhasznaloId, cancellationToken);
+            bool letezikEmail = await dbContext.Felhasznalok.AnyAsync(f => f.Email == felhasznaloEmail, cancellationToken);
+
+            if (letezikEmail)
+            {
+                bool aktiv = await dbContext.Felhasznalok.Where(f => f.Email == felhasznaloEmail).Select(f => f.Torles).FirstAsync(cancellationToken) != null ? false : true;
+                return aktiv;
+            }
+
+            return false;
         }
 
-        public async Task<Felhasznalo?> RegisterUserAsync(Felhasznalo felhasznalo, CancellationToken cancellationToken)
+        public async Task<Felhasznalo?> RegisterUserAsync(NewUserRequest request, CancellationToken cancellationToken)
         {
+            Felhasznalo felhasznalo = new Felhasznalo
+            {
+                VezetekNev = request.VezetekNev,
+                KeresztNev = request.KeresztNev,
+                Email = request.Email,
+                Telefonszam = request.Telefonszam,
+                Jelszo = request.Jelszo,
+                JogosultsagiCsoport = !string.IsNullOrEmpty(request.JogosultsagiCsoport) ? "Adminisztrátor" : "Felhasználó",
+            };
+
             felhasznalo.Jelszo = passwordHasher.HashPassword(felhasznalo, felhasznalo.Jelszo);
 
             await dbContext.Felhasznalok.AddAsync(felhasznalo, cancellationToken);
@@ -46,6 +64,7 @@ namespace Infrastructure.Repositories
 
         public async Task<Felhasznalo?> UpdateUserAccountAsync(Felhasznalo felhasznalo, CancellationToken cancellationToken)
         {
+            felhasznalo.Jelszo = passwordHasher.HashPassword(felhasznalo, felhasznalo.Jelszo);
             dbContext.Felhasznalok.Update(felhasznalo);
             await dbContext.SaveChangesAsync(cancellationToken);
             Felhasznalo? modositottFelhasznalo = await dbContext.Felhasznalok.Where(f => f.Id == felhasznalo.Id).SingleOrDefaultAsync(cancellationToken);

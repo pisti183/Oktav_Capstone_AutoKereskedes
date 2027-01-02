@@ -51,11 +51,11 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize]
         [HttpPost("reserve")]
-        public async Task<ActionResult> ReserveCar([FromBody] BerFoglalas foglalas, CancellationToken cancellationToken)
+        public async Task<ActionResult> ReserveCar([FromBody] NewReservationRequest reservationRequest, CancellationToken cancellationToken)
         {
             try
             {
-                bool isReserved = await autoBerlesService.ReserveCarAsync(foglalas, cancellationToken);
+                bool isReserved = await autoBerlesService.ReserveCarAsync(reservationRequest, cancellationToken);
 
                 return isReserved switch
                 {
@@ -159,11 +159,11 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize]
         [HttpGet("reservationForUpdate")]
-        public async Task<ActionResult<BerFoglalas>> GetReservationForUpdate([FromQuery] long berFoglalasId, CancellationToken cancellationToken)
+        public async Task<ActionResult<UpdateReservationResponse>> GetReservationForUpdate([FromQuery] long berFoglalasId, CancellationToken cancellationToken)
         {
             try
             {
-                BerFoglalas result = await autoBerlesService.GetCarsReservationByReservationIdForUpdateAsync(berFoglalasId, cancellationToken);
+                UpdateReservationResponse result = await autoBerlesService.GetCarsReservationByReservationIdForUpdateAsync(berFoglalasId, cancellationToken);
 
                 return result switch
                 {

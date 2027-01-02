@@ -6,7 +6,7 @@ namespace Application.Repositries
     {
         public Task<IEnumerable<BerAuto>> GetAllCars(CancellationToken cancellationToken);
         public Task<IEnumerable<BerFoglalas>> GetReservationByCarIdAsync(long berAutoId, CancellationToken cancellationToken);
-        public Task<BerFoglalas?> ReserveCarAsync(BerFoglalas berFoglalas, CancellationToken cancellationToken);
+        public Task<BerFoglalas?> ReserveCarAsync(NewReservationRequest reservationRequest, CancellationToken cancellationToken);
         public Task<IEnumerable<BerFoglalas>> GetReservationsByUserIdAsync(long userId, CancellationToken cancellationToken);
         public Task<IEnumerable<BerFoglalas>> GetAllReservationsAsync(CancellationToken cancellationToken);
         public Task<BerAuto?> GetCarById(long berAutoId, CancellationToken cancellationToken);

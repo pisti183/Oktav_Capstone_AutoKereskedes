@@ -7,13 +7,14 @@ namespace Infrastructure.Servicies
 {
     public class AuthService(IFelhasznaloKezelesRepository felhasznaloKezelesRepository, IPasswordHasher<Felhasznalo> passwordHasher) : IAuthService
     {
-        public async Task<Felhasznalo> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
+        public async Task<Felhasznalo?> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
             // Find user by username
-            var user = await felhasznaloKezelesRepository.GetUserAccountByEmailAsync(request.Email, cancellationToken);
-            if (user is null)
+            Felhasznalo? user = await felhasznaloKezelesRepository.GetUserAccountByEmailAsync(request.Email, cancellationToken);
+            bool aktiv = await felhasznaloKezelesRepository.GetActiveUserAsync(request.Email, cancellationToken);
+            if (user is null || !aktiv)
             {
-                throw new ArgumentException("Felhasználó nem található!");
+                return null;
             }
 
             // Verify password using ASP.NET Core Identity's PasswordHasher

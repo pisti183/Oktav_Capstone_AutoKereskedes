@@ -16,12 +16,21 @@ namespace Infrastructure.Repositories
             return await dbContext.BerFoglalasok.Where(b => b.BerAutoId == berAutoId).ToListAsync(cancellationToken);
         }
 
-        public async Task<BerFoglalas?> ReserveCarAsync(BerFoglalas berFoglalas, CancellationToken cancellationToken)
+        public async Task<BerFoglalas?> ReserveCarAsync(NewReservationRequest reservationRequest, CancellationToken cancellationToken)
         {
-            await dbContext.BerFoglalasok.AddAsync(berFoglalas, cancellationToken);
-            await dbContext.SaveChangesAsync();
+            Felhasznalo? felhasznalo = await dbContext.Felhasznalok.Where(f => f.Email == reservationRequest.Email).SingleOrDefaultAsync(cancellationToken);
+            BerAuto? berAuto = await dbContext.BerAutok.Where(b => b.Id == reservationRequest.BerAutoId).SingleOrDefaultAsync(cancellationToken);
 
-            return berFoglalas;
+            if (felhasznalo != null && berAuto != null)
+            {
+                BerFoglalas berFoglalas = new BerFoglalas(berAuto, felhasznalo, reservationRequest.AtvetelDatuma, reservationRequest.VisszaadasDatuma, reservationRequest.AtvetelHelyszine);
+                await dbContext.BerFoglalasok.AddAsync(berFoglalas, cancellationToken);
+                await dbContext.SaveChangesAsync();
+
+                return berFoglalas;
+            }
+
+            throw new InvalidDataException("A felhasználói vagy a bérelt autó adatai érvénytelenek!");
         }
 
         public async Task<IEnumerable<BerFoglalas>> GetReservationsByUserIdAsync(long userId, CancellationToken cancellationToken)
@@ -69,7 +78,11 @@ namespace Infrastructure.Repositories
 
         public async Task<BerFoglalas?> GetReservationByReservationIdAsync(long berFoglalasId, CancellationToken cancellationToken)
         {
-            return await dbContext.BerFoglalasok.Include(b => b.BerAuto).Where(b => b.Id == berFoglalasId).SingleOrDefaultAsync(cancellationToken);
+            return await dbContext.BerFoglalasok
+                .Include(b => b.BerAuto)
+                .Include(b => b.Felhasznalo)
+                .Where(b => b.Id == berFoglalasId)
+                .SingleOrDefaultAsync(cancellationToken);
         }
 
         public async Task<BerFoglalas> UpdateReservationAsync(UpdateReservationRequest request, CancellationToken cancellationToken)

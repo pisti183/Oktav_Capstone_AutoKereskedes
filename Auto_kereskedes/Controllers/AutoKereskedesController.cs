@@ -73,11 +73,11 @@ namespace Auto_kereskedes.Controllers
 
         [AllowAnonymous]
         [HttpGet("complete")]
-        public async Task<ActionResult<KerAutoTeljes>> GetCompleteAutoInfo([FromQuery] KartyaRequest kartya, CancellationToken cancellationToken)
+        public async Task<ActionResult<KerAutoResponse>> GetCompleteAutoInfo([FromQuery] long kerAutoTeljesId, CancellationToken cancellationToken)
         {
             try
             {
-                KerAutoTeljes result = await autoKereskedesService.GetCompleteAutoInfoAsync(kartya, cancellationToken);
+                KerAutoResponse result = await autoKereskedesService.GetCompleteAutoInfoAsync(kerAutoTeljesId, cancellationToken);
 
                 return Ok(result);
 
@@ -94,19 +94,19 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize(Roles = "Adminisztrátor")]
         [HttpPost("newcar")]
-        public async Task<ActionResult> AddNewCar([FromBody] KerAutoTeljes teljes, CancellationToken cancellation)
+        public async Task<ActionResult> AddNewCar([FromBody] NewCarRequest request, CancellationToken cancellation)
         {
             try
             {
-                KerAutoTeljes? ujTeljes = await autoKereskedesService.AddCarAsync(teljes, cancellation);
+                KerAutoTeljes? ujTeljes = await autoKereskedesService.AddCarAsync(request, cancellation);
 
                 if (ujTeljes != null)
                 {
-                    teljes.KerAutoFelszereltseg.KerAutoTeljesId = ujTeljes.Id;
+                    //request.KerAutoTeljesId = ujTeljes.Id;
 
-                    KerAutoFelszereltseg? ujFelszereltseg = await autoKereskedesService.AddEquipmentAsync(teljes.KerAutoFelszereltseg, cancellation);
+                    //KerAutoFelszereltseg? ujFelszereltseg = await autoKereskedesService.AddEquipmentAsync(teljes.KerAutoFelszereltseg, cancellation);
 
-                    if (ujFelszereltseg != null) { return Ok(); }
+                    /*if (ujFelszereltseg != null) {*/ return Ok(); /*}*/
                 }
 
                 return BadRequest("Jármű létrehozása sikertelen");

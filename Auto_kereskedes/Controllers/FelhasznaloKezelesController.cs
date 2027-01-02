@@ -11,11 +11,11 @@ namespace Auto_kereskedes.Controllers
     {
         [AllowAnonymous]
         [HttpPost("registerUser")]
-        public async Task<ActionResult> RegisterUser([FromBody] Felhasznalo felhasznalo, CancellationToken cancellationToken)
+        public async Task<ActionResult> RegisterUser([FromBody] NewUserRequest request, CancellationToken cancellationToken)
         {
             try
             {
-                bool isRegistred = await felhasznaloKezelesService.RegisterUserAsync(felhasznalo, cancellationToken);
+                bool isRegistred = await felhasznaloKezelesService.RegisterUserAsync(request, cancellationToken);
 
                 return isRegistred switch
                 {
@@ -39,7 +39,7 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize]
         [HttpGet("userAccount")]
-        public async Task<ActionResult<Felhasznalo>> GetUserAccount([FromQuery] long userId, CancellationToken cancellationToken)
+        public async Task<ActionResult<UserResponse>> GetUserAccount([FromQuery] long userId, CancellationToken cancellationToken)
         {
             try
             {
@@ -47,7 +47,7 @@ namespace Auto_kereskedes.Controllers
 
                 if (felhasznalo.JogosultsagiCsoport != "Adminisztrátor") { userId = felhasznalo.Id; }
 
-                Felhasznalo result = await felhasznaloKezelesService.GetUserAccountByIdAsync(userId, cancellationToken);
+                UserResponse result = await felhasznaloKezelesService.GetUserAccountByIdAsync(userId, cancellationToken);
 
                 return Ok(result);
             }
@@ -67,16 +67,26 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize(Roles = "Adminisztrátor")]
         [HttpGet("allUserAccount")]
-        public async Task<ActionResult<Felhasznalo>> GetAllUserAccount(CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<UserResponse>>> GetAllUserAccount(CancellationToken cancellationToken)
         {
             try
             {
-                IEnumerable<Felhasznalo> result = await felhasznaloKezelesService.GetAllUsersAsync(cancellationToken);
+                IEnumerable<Felhasznalo> felhasznalok = await felhasznaloKezelesService.GetAllUsersAsync(cancellationToken);
 
-                return result switch
+                IEnumerable<UserResponse> response = felhasznalok.Select(f => new UserResponse
                 {
-                    _ when !result.Any() => NotFound(),
-                    _ => Ok(result)
+                    FelhasznaloId = f.Id,
+                    VezetekNev = f.VezetekNev,
+                    KeresztNev = f.KeresztNev,
+                    Email = f.Email,
+                    Telefonszam = f.Telefonszam,
+                    JogosultsagiCsoport = f.JogosultsagiCsoport
+                });
+
+                return response switch
+                {
+                    _ when !response.Any() => NotFound(),
+                    _ => Ok(response)
                 };
             }
             catch (Exception ex)
@@ -87,11 +97,14 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize]
         [HttpPost("updateUser")]
-        public async Task<ActionResult<Felhasznalo>> UpdateUserAccount([FromBody] Felhasznalo felhasznalo, CancellationToken cancellationToken)
+        public async Task<ActionResult<UserResponse>> UpdateUserAccount([FromBody] UserRequestForUpdate request, CancellationToken cancellationToken)
         {
             try
             {
-                Felhasznalo updatedFelhasznalo = await felhasznaloKezelesService.UpdateUserAccountAsync(felhasznalo, cancellationToken);
+                FelhasznaloAzonositashoz felhasznalo = new(User);
+                if (felhasznalo.JogosultsagiCsoport != "Adminisztrátor") { request.FelhasznaloId = felhasznalo.Id; }
+
+                UserResponse updatedFelhasznalo = await felhasznaloKezelesService.UpdateUserAccountAsync(request, cancellationToken);
 
                 return Ok(updatedFelhasznalo);
             }
@@ -111,7 +124,7 @@ namespace Auto_kereskedes.Controllers
 
         [Authorize]
         [HttpGet("userAccount/reservation")]
-        public async Task<ActionResult<Felhasznalo>> GetUserDataForReservation([FromQuery] long userId, CancellationToken cancellationToken)
+        public async Task<ActionResult<FelhasznaloFoglalashoz>> GetUserDataForReservation([FromQuery] long userId, CancellationToken cancellationToken)
         {
             try
             {

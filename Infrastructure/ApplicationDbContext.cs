@@ -20,7 +20,7 @@ namespace Infrastructure
                 c.ToTable("KerAutoTeljes");
                 c.HasKey(a => a.Id);
                 c.Property(a => a.KerAutoFelszereltsegId).IsRequired(true);
-                c.Property(a => a.Rendszam).HasMaxLength(7).IsRequired(true);
+                c.Property(a => a.Rendszam).HasMaxLength(25).IsRequired(true);
                 c.Property(a => a.Marka).HasMaxLength(25).IsRequired(true);
                 c.Property(a => a.Modell).HasMaxLength(25).IsRequired(true);
                 c.Property(a => a.GyartasiEv).HasMaxLength(4).IsRequired(true);
@@ -41,7 +41,7 @@ namespace Infrastructure
 
                 c.HasOne(a => a.KerAutoFelszereltseg)
                     .WithOne(b => b.KerAutoTeljes)
-                    .HasForeignKey<KerAutoFelszereltseg>(b => b.KerAutoTeljesId)
+                    .HasForeignKey<KerAutoTeljes>(b => b.KerAutoFelszereltsegId)
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired(true);
             });
@@ -50,7 +50,6 @@ namespace Infrastructure
             {
                 c.ToTable("KerAutoFelszereltseg");
                 c.HasKey(a => a.Id);
-                c.Property(a => a.KerAutoTeljesId).IsRequired(true);
                 c.Property(a => a.FuthetoUles).IsRequired(true);
                 c.Property(a => a.FuthetoKormany).IsRequired(true);
                 c.Property(a => a.ElektromosUlesAllitas).IsRequired(true);

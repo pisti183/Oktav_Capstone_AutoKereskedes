@@ -14,7 +14,7 @@ namespace Auto_kereskedes.Controllers
         {
             try
             {
-                Felhasznalo loginResult = await authService.LoginAsync(request, cancellationToken);
+                Felhasznalo? loginResult = await authService.LoginAsync(request, cancellationToken);
                 if (loginResult == null)
                 {
                     return Unauthorized("Felhasználó nem azonosítható!");

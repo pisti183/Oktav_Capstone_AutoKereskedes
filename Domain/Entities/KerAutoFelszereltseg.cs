@@ -3,8 +3,7 @@
     public class KerAutoFelszereltseg
     {
         public long Id { get; set; }
-        public long KerAutoTeljesId { get; set; }
-        public required KerAutoTeljes KerAutoTeljes { get; set; } = null!;
+        public KerAutoTeljes KerAutoTeljes { get; set; } = null!;
         public required bool FuthetoUles { get; set; } = false;
         public required bool FuthetoKormany { get; set; } = false;
         public required bool ElektromosUlesAllitas { get; set; } = false;
